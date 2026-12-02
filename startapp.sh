@@ -29,4 +29,17 @@ export PATH
 mkdir -p /config/xdg/data/QGIS/QGIS4/profiles/
 cp -r /root/.local/share/QGIS/QGIS4/profiles/default/ /config/xdg/data/QGIS/QGIS4/profiles/
 
+# Restore the home directory QGIS runs with.
+# Since jlesage/baseimage v3.11.5 (2026-05-22) /init unconditionally re-exports
+# HOME=/config from /etc/cont-env.d/HOME, discarding the HOME the container
+# command exported before calling /init (the Galaxy tool wrapper sets
+# HOME=$PWD). QGIS derives the start directory of its file dialogs from
+# $HOME (QDir::homePath()), so without this the dialogs would open in /config.
+# The tool wrapper therefore also exports QGIS_HOME=$PWD, which /init passes
+# through untouched; re-apply it here, after the base image environment is set
+# up. When QGIS_HOME is unset (plain 'docker run'), keep the base image default.
+if [ -n "${QGIS_HOME:-}" ]; then
+    export HOME="${QGIS_HOME}"
+fi
+
 qgis --noversioncheck --nologo 
