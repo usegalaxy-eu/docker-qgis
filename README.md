@@ -26,6 +26,34 @@ Once you are in the container you can start the application with:
 
 This image is based on top of the fantastic work of Jocelyn Le Sage [base GUI image](https://github.com/jlesage/docker-baseimage-gui). Please consult the documentation of the [upstream container](https://github.com/jlesage/docker-baseimage-gui).
 
+### Development
+
+A [justfile](https://github.com/casey/just) automates the common tasks:
+
+```bash
+just              # list all recipes
+just build        # build the image
+just run          # run it locally, web GUI at http://localhost:8080
+just logs         # follow the container logs
+just stop         # stop the container
+just shell        # shell into the running container
+just push         # push the image to quay.io
+just test         # build the image and run the Playwright test suite
+just test-only    # run the tests against an already-built image
+```
+
+The host port for `just run` defaults to 8080 and can be changed with `QGIS_PORT=18080 just run`.
+
+The [Playwright](https://playwright.dev/python) tests in `tests/` start a container from the image, open its noVNC web GUI in Chromium and check that the QGIS desktop renders, plus that the FinBIF plugin is installed, enabled in the QGIS profile and opens its dialog from the toolbar. To run them manually:
+
+```bash
+python3 -m pip install -r tests/requirements.txt
+python3 -m playwright install chromium
+QGIS_IMAGE=quay.io/galaxy/qgis-headless:4.2 python3 -m pytest tests/ -v
+```
+
+Failing GUI tests leave a screenshot in `test-results/`.
+
 ### Galaxy integration
 
 Galaxy can run arbitrary Virtual Research Environments (VREs). In Galaxy terms, such VRE's are called "Interactive Tools", as they are using the same subsystem then normal Galaxy tools.

@@ -57,6 +57,9 @@ WORKDIR /app/qgis
 # Add plugins to the QGIS tool (trends.earth and FinBIF for now).
 # Note: Hugin QGIS was dropped, its metadata caps at QGIS 3.99 and it is
 # incompatible with QGIS 4.
+# Version of the FinBIF plugin to install (pinned to the latest stable release).
+# Declared here so that changing it only invalidates this and later layers.
+ARG FINBIF_VERSION=2.3
 RUN . /opt/base/bin/cmn-pkg && init_env &&\
     # The base image does not set HOME; without it QGIS resolves its profile
     # directory to //.local/share (empty HOME) and finds nothing. Root's real
@@ -81,8 +84,8 @@ RUN . /opt/base/bin/cmn-pkg && init_env &&\
     qgis-plugin-manager init && \
     qgis-plugin-manager update && \
     qgis-plugin-manager install 'trends.earth' &&\
-    # FinBIF plugin: fetched from plugins.qgis.org, pinned to the latest stable release
-    wget -q -O /tmp/FinBIF_QGIS_Plugin.zip https://plugins.qgis.org/plugins/FinBIF_QGIS_Plugin/version/2.3/download/ && \
+    # FinBIF plugin: fetched from plugins.qgis.org, pinned to ARG FINBIF_VERSION
+    wget -q -O /tmp/FinBIF_QGIS_Plugin.zip https://plugins.qgis.org/plugins/FinBIF_QGIS_Plugin/version/${FINBIF_VERSION}/download/ && \
     unzip -q /tmp/FinBIF_QGIS_Plugin.zip -d /root/.local/share/QGIS/QGIS4/profiles/default/python/plugins/ && \
     rm /tmp/FinBIF_QGIS_Plugin.zip
 
